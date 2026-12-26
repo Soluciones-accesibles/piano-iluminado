@@ -73,6 +73,10 @@ body.v-partitura #roll{display:none}
 .mid .cmark{color:#000;text-decoration:underline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .help{max-width:70ch;margin:4px 0}
+dialog{background:var(--panel);color:var(--fg);border:3px solid var(--line);border-radius:12px;padding:16px 20px;max-width:min(60ch,92vw);max-height:88vh;overflow:auto;box-sizing:border-box}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin:0 0 8px;font-size:1.25rem}
+dialog a{color:var(--accent);font-weight:700;overflow-wrap:anywhere}
 /* Franja de letra */
 #lyrics{display:none;flex:0 0 auto;position:relative;overflow:hidden;background:#000;color:#fff;
   border-top:3px solid var(--line);padding:6px 0;font-size:var(--lyrf,2.6rem);font-weight:800;line-height:1.25;white-space:nowrap}
@@ -116,6 +120,7 @@ body.sc-ama #osmd::after{content:"";position:absolute;inset:0;background:#FFD400
       <label for="file">Abrir partitura MusicXML</label>
       <input type="file" id="file" accept=".xml,.musicxml,.mxl">
     </div>
+    <button id="aboutBtn" type="button" aria-haspopup="dialog">Acerca de</button>
   </div>
   <div class="row" style="margin-top:8px">
     <button id="play" class="primary" type="button">Reproducir</button>
@@ -211,10 +216,18 @@ body.sc-ama #osmd::after{content:"";position:absolute;inset:0;background:#FFD400
     </fieldset>
     <p class="help">Repeticiones: la app toca las barras de repetición y las casillas de 1.ª y 2.ª vez. Los compases llevan el número impreso en la partitura; si un compás se repite, se indica la vuelta (por ejemplo, «compás 5, segunda vez»). En «Ir al compás», si pides el mismo número otra vez, va a la siguiente vez que se toca. Todavía no se siguen D.C., D.S., Fine ni Coda.</p>
     <p class="help">La partitura y el teclado son solo visuales; el estado de la reproducción se anuncia en voz para lectores de pantalla.</p>
-    <p class="help">Sonido de piano: Salamander Grand Piano, de Alexander Holm, con licencia Creative Commons Atribución 3.0 (CC BY 3.0).</p>
-    <p class="help">Desarrollado por Soluciones Accesibles. Contacto: <a href="mailto:solucionesaccesibles@hotmail.com">solucionesaccesibles@hotmail.com</a></p>
   </details>
 </header>
+<dialog id="dlgAbout" aria-labelledby="hAbout">
+  <h2 id="hAbout" tabindex="-1">Acerca de Piano Iluminado</h2>
+  <p>Piano Iluminado es una aplicación de apoyo visual para el estudio del piano, pensada para estudiantes con baja visión. Muestra la partitura en MusicXML, ilumina en el teclado las teclas de cada mano, muestra las notas que caen y reproduce la música.</p>
+  <p>Funciona en el navegador y se puede usar con lectores de pantalla y con atajos de teclado.</p>
+  <p><strong>Desarrollado por Soluciones Accesibles.</strong></p>
+  <p>Contacto: <a href="mailto:solucionesaccesibles@hotmail.com">solucionesaccesibles@hotmail.com</a></p>
+  <p>Sonido de piano: Salamander Grand Piano, de Alexander Holm, con licencia Creative Commons Atribución 3.0 (CC BY 3.0).</p>
+  <p>Dibujo de la partitura: OpenSheetMusicDisplay, con licencia BSD de 3 cláusulas.</p>
+  <p><button id="aboutClose" class="primary" type="button">Aceptar</button></p>
+</dialog>
 <main id="score" tabindex="0" role="application" aria-label="Zona de práctica. Usa los atajos de teclado; F1 los enumera."><div id="osmd"></div></main>
 <div id="info" aria-hidden="true"><span id="measure">Compás 1</span><span id="title"></span></div>
 <div id="lyrics" aria-hidden="true"><div id="lyrTrack"></div></div>
@@ -855,6 +868,10 @@ $('#theme').addEventListener('change', e => {
   if (v === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', v);
 });
+/* ---------- Acerca de ---------- */
+$('#aboutBtn').addEventListener('click', () => { $('#dlgAbout').showModal(); $('#hAbout').focus(); });
+$('#aboutClose').addEventListener('click', () => $('#dlgAbout').close());
+$('#dlgAbout').addEventListener('close', () => $('#aboutBtn').focus());
 /* ---------- Atajos de teclado ---------- */
 const SHORTCUTS_TEXT = 'Atajos: Espacio o Control más Mayúsculas más R, reproducir o pausar. Escape, detener. Inicio, ir al principio. Flecha izquierda, compás anterior. Flecha derecha, compás siguiente. Flechas arriba y abajo, subir o bajar el tempo de 5 en 5. D, solo mano derecha. I, solo mano izquierda. A, ambas manos. B, activar o desactivar el bucle. S, cambiar entre piano y sintetizador. N, mostrar u ocultar nombres de notas. V, cambiar la vista. Más y menos, ver más o menos tiempos por adelantado. C, decir compás y tempo. L, decir la letra. O, cambiar los colores de la partitura. Control más Mayúsculas más H, ir a la zona de práctica.';
 function togglePlay(){ playing ? pause() : play(); }
@@ -865,6 +882,7 @@ function setTempo(v){
 }
 function setHands(r, l, msg){ $('#sndR').checked = r; $('#sndL').checked = l; announce(msg); }
 document.addEventListener('keydown', e => {
+  if ($('#dlgAbout').open) return;
   const k = e.key;
   if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey){
     const kl = k.toLowerCase();
