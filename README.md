@@ -5,3 +5,5 @@ Muestra la partitura (MusicXML), ilumina las teclas del teclado en pantalla por 
 Es accesible con NVDA y tiene atajos de teclado.
 
 Abrir la aplicación: https://soluciones-accesibles.github.io/piano-iluminado/
+
+Contacto: Soluciones Accesibles, solucionesaccesibles@hotmail.com
