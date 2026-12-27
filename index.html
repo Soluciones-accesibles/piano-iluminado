@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Piano iluminado</title>
+<title>Piano Iluminado</title>
 <style>
 :root{
   --bg:#f4f6fb; --fg:#0a1a33; --panel:#ffffff; --line:#38465e; --accent:#1240a8; --accent-fg:#ffffff;
@@ -29,7 +29,25 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:var(--bg);color:var(--fg);
   font-family:"Atkinson Hyperlegible","Verdana","Segoe UI",system-ui,sans-serif;font-size:18px;line-height:1.4;
   display:flex;flex-direction:column;overflow:hidden}
-header{background:var(--panel);border-bottom:3px solid var(--line);padding:8px 12px;flex:0 0 auto;max-height:45vh;overflow:auto}
+header{background:var(--panel);border-bottom:3px solid var(--line);padding:8px 12px;flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;position:relative;z-index:30}
+#menubar,#menubar ul{list-style:none;margin:0;padding:0}
+#menubar{display:flex;flex-wrap:wrap;gap:2px}
+#menubar>li{position:relative}
+#menubar button{min-height:44px;border:0;background:transparent;border-radius:8px;text-align:left}
+#menubar .mb{padding:6px 14px}
+#menubar .mb:hover,#menubar .mb[aria-expanded=true]{background:var(--accent);color:var(--accent-fg)}
+#menubar u{text-underline-offset:3px;text-decoration-thickness:2px}
+#menubar .menu{position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:min(400px,92vw);max-height:calc(100vh - 90px);overflow:auto;padding:6px;background:var(--panel);border:3px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#menubar .sub{margin:2px 0 6px 22px;border-left:4px solid var(--line);padding-left:6px}
+#menubar .menu button{display:flex;width:100%;align-items:center;gap:8px;padding:7px 10px;font-weight:600}
+#menubar .menu button:hover,#menubar .menu button:focus{background:var(--accent);color:var(--accent-fg)}
+#menubar .menu button[aria-disabled=true]{opacity:.65}
+#menubar .chk{flex:none;width:1.1em;text-align:center}
+#menubar .sc{margin-left:auto;padding-left:18px;font-weight:400;white-space:nowrap}
+#menubar [role=separator]{height:2px;background:var(--line);margin:5px 4px;opacity:.5}
+.quick{display:flex;gap:8px;margin-left:auto}
+dialog h3{margin:18px 0 4px;font-size:1.1rem}
+dialog table{border-collapse:collapse;width:100%}dialog th,dialog td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 h1{font-size:1.25rem;margin:0 8px 0 0}
 button,select,input{font:inherit;color:inherit}
@@ -94,9 +112,12 @@ body.sc-ama #osmd::after{content:"";position:absolute;inset:0;background:#FFD400
 /* Teléfono en horizontal: controles compactos para dejar espacio al piano */
 @media (orientation: landscape) and (max-height: 520px){
   body{font-size:13px}
-  header{padding:3px 8px;max-height:30vh;border-bottom-width:2px}
-  header .row{gap:4px 10px;flex-wrap:nowrap;overflow-x:auto}
-  header .row + .row{margin-top:3px !important}
+  header{padding:3px 8px;border-bottom-width:2px}
+  header{gap:2px 8px}
+  #menubar{flex-wrap:nowrap}
+  #menubar button{min-height:32px}
+  #menubar .mb{padding:2px 8px}
+  #menubar .menu{max-height:calc(100vh - 44px)}
   h1{display:none}
   .field{margin:2px 0;gap:4px;flex-wrap:nowrap;white-space:nowrap}
   button{min-height:34px;padding:2px 10px;border-width:2px}
@@ -114,34 +135,29 @@ body.sc-ama #osmd::after{content:"";position:absolute;inset:0;background:#FFD400
 </head>
 <body>
 <header>
-  <div class="row">
-    <h1>Piano iluminado</h1>
-    <div class="field">
+  <h1>Piano Iluminado</h1>
+  <nav aria-label="Menú principal"><ul id="menubar" role="menubar" aria-label="Menú principal"></ul></nav>
+  <div class="quick"><button id="play" class="primary" type="button">Reproducir</button> <button id="stop" type="button">Detener</button></div>
+</header>
+<div id="store" hidden>
+<div class="field">
       <label for="file">Abrir partitura MusicXML</label>
       <input type="file" id="file" accept=".xml,.musicxml,.mxl">
     </div>
-    <button id="aboutBtn" type="button" aria-haspopup="dialog">Acerca de</button>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <button id="play" class="primary" type="button">Reproducir</button>
-    <button id="stop" type="button">Detener</button>
-    <div class="field">
+<div class="field">
       <label for="tempo">Tempo (negras por minuto)</label>
       <input type="number" id="tempo" min="20" max="240" step="5" value="85">
     </div>
-    <div class="field">
+<div class="field">
       <label for="instrument">Sonido</label>
       <select id="instrument"><option value="piano">Piano de cola</option><option value="synth">Sintetizador</option></select>
     </div>
-    <div class="field">
+<div class="field">
       <label for="goto">Ir al compás</label>
       <input type="number" id="goto" min="1" value="1">
       <button id="gobtn" type="button">Ir</button>
     </div>
-  </div>
-  <details>
-    <summary>Más ajustes</summary>
-    <div class="grid">
+<div class="grid">
       <fieldset>
         <legend>Repetir un fragmento</legend>
         <div class="field"><input type="checkbox" id="loop"><label for="loop">Repetir en bucle</label></div>
@@ -193,31 +209,26 @@ body.sc-ama #osmd::after{content:"";position:absolute;inset:0;background:#FFD400
           <select id="theme"><option value="auto">Según el sistema</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></div>
       </fieldset>
     </div>
-    <fieldset>
-      <legend>Atajos de teclado</legend>
-      <p class="help">Con NVDA, ve a la zona de práctica con Control más Mayúsculas más H: NVDA pasa solo al modo foco y las teclas llegan a la app. Fuera de los campos de texto y listas, los atajos funcionan en toda la página.</p>
-      <ul class="help">
-        <li>Espacio, o Control más Mayúsculas más R: reproducir o pausar.</li>
-        <li>Escape: detener.</li>
-        <li>Inicio: ir al principio.</li>
-        <li>Flecha izquierda: compás anterior (si ya avanzó dentro del compás, vuelve a su comienzo). Flecha derecha: compás siguiente.</li>
-        <li>Flechas arriba y abajo: subir o bajar el tempo de 5 en 5.</li>
-        <li>D: solo mano derecha. I: solo mano izquierda. A: ambas manos.</li>
-        <li>B: activar o desactivar el bucle.</li>
-        <li>S: cambiar entre piano de cola y sintetizador.</li>
-        <li>N: mostrar u ocultar los nombres de las notas.</li>
-        <li>V: cambiar la vista (partitura y notas que caen, solo notas que caen, solo partitura).</li>
-        <li>Más y menos: ver más o menos tiempos por adelantado en las notas que caen.</li>
-        <li>C: decir el compás actual y el tempo.</li>
-        <li>L: decir la letra que se está cantando y lo que sigue.</li>
-        <li>O: cambiar los colores de la partitura (fondo blanco, fondo negro con notas blancas, fondo negro con notas amarillas).</li>
-        <li>F1: escuchar la lista de atajos.</li>
-      </ul>
-    </fieldset>
-    <p class="help">Repeticiones: la app toca las barras de repetición y las casillas de 1.ª y 2.ª vez. Los compases llevan el número impreso en la partitura; si un compás se repite, se indica la vuelta (por ejemplo, «compás 5, segunda vez»). En «Ir al compás», si pides el mismo número otra vez, va a la siguiente vez que se toca. Todavía no se siguen D.C., D.S., Fine ni Coda.</p>
-    <p class="help">La partitura y el teclado son solo visuales; el estado de la reproducción se anuncia en voz para lectores de pantalla.</p>
-  </details>
-</header>
+</div>
+<dialog id="dlgNum" aria-labelledby="numT"><form method="dialog" id="numF"><h2 id="numT"></h2><p><label for="numV" id="numL"></label> <input type="number" id="numV"></p><p class="btns"><button class="primary" type="submit">Aceptar</button> <button type="button" data-close>Cancelar</button></p></form></dialog>
+<dialog id="dlgLoop" aria-labelledby="loopT"><form method="dialog" id="loopF"><h2 id="loopT">Repetir un fragmento</h2><p><label for="lFrom">Desde el compás</label> <input type="number" id="lFrom" min="0"></p><p><label for="lTo">Hasta el compás</label> <input type="number" id="lTo" min="0"></p><p class="btns"><button class="primary" type="submit">Aceptar</button> <button type="button" data-close>Cancelar</button></p></form></dialog>
+<dialog id="dlgHelp" aria-labelledby="hHelp">
+  <h2 id="hHelp" tabindex="-1">Ayuda de Piano Iluminado</h2>
+  <h3>Cómo se usa</h3>
+  <p>Abre una partitura en MusicXML con Archivo › Abrir partitura y pulsa Espacio para reproducirla. La aplicación empieza con una partitura de ejemplo.</p>
+  <p>Las teclas que se tocan se iluminan en el teclado, con un color para cada mano, y las notas que vienen caen hacia él.</p>
+  <p>En el menú Manos eliges qué mano suena; en Reproducir, el tempo y el fragmento que se repite; en Ver, los tamaños, los colores y lo que se muestra. Tus ajustes se recuerdan en este navegador.</p>
+  <h3>Menús</h3>
+  <p>La barra de menús se abre con Alt o F10. Las flechas la recorren, Intro elige y Escape vuelve a la zona de práctica. Alt con la letra subrayada abre cada menú: Alt + A Archivo, Alt + R Reproducir, Alt + M Manos, Alt + V Ver, Alt + Y Ayuda.</p>
+  <h3 id="hKeys" tabindex="-1">Atajos de teclado</h3>
+  <p>Funcionan en la zona de práctica. Con NVDA, Control + Mayúsculas + H lleva a ella y pasa al modo foco.</p>
+  <table><thead><tr><th scope="col">Teclas</th><th scope="col">Acción</th></tr></thead><tbody><tr><th scope="row">Control + O</th><td>Abrir una partitura</td></tr><tr><th scope="row">Espacio, o Control + Mayúsculas + R</th><td>Reproducir o pausar</td></tr><tr><th scope="row">Escape</th><td>Detener</td></tr><tr><th scope="row">Inicio</th><td>Ir al principio</td></tr><tr><th scope="row">Flecha izquierda</th><td>Compás anterior; si ya avanzó dentro del compás, vuelve a su comienzo</td></tr><tr><th scope="row">Flecha derecha</th><td>Compás siguiente</td></tr><tr><th scope="row">Control + I</th><td>Ir al compás que indiques</td></tr><tr><th scope="row">Flechas arriba y abajo</th><td>Subir o bajar el tempo de 5 en 5</td></tr><tr><th scope="row">D</th><td>Solo mano derecha</td></tr><tr><th scope="row">I</th><td>Solo mano izquierda</td></tr><tr><th scope="row">A</th><td>Ambas manos</td></tr><tr><th scope="row">B</th><td>Activar o desactivar la repetición del fragmento</td></tr><tr><th scope="row">S</th><td>Cambiar entre piano de cola y sintetizador</td></tr><tr><th scope="row">N</th><td>Mostrar u ocultar los nombres de las notas</td></tr><tr><th scope="row">V</th><td>Cambiar la vista: partitura y notas que caen, solo notas que caen o solo partitura</td></tr><tr><th scope="row">Más y Menos</th><td>Ver más o menos tiempos por adelantado en las notas que caen</td></tr><tr><th scope="row">O</th><td>Cambiar los colores de la partitura</td></tr><tr><th scope="row">C</th><td>Decir el compás actual y el tempo</td></tr><tr><th scope="row">L</th><td>Decir la letra que se está cantando</td></tr><tr><th scope="row">Control + Mayúsculas + H</th><td>Ir a la zona de práctica</td></tr><tr><th scope="row">F1</th><td>Esta ayuda</td></tr></tbody></table>
+  <h3>Repeticiones</h3>
+  <p>Se tocan las barras de repetición y las casillas de 1.ª y 2.ª vez. Los compases llevan el número impreso en la partitura; si un compás se repite, se indica la vuelta (por ejemplo, «compás 5, segunda vez»). En «Ir al compás», si pides el mismo número otra vez, va a la siguiente vez que se toca. Todavía no se siguen D.C., D.S., Fine ni Coda.</p>
+  <h3>Con lector de pantalla</h3>
+  <p>La partitura y el teclado son solo visuales; el estado de la reproducción se dice en voz.</p>
+  <p><button class="primary" type="button" data-close>Aceptar</button></p>
+</dialog>
 <dialog id="dlgAbout" aria-labelledby="hAbout">
   <h2 id="hAbout" tabindex="-1">Acerca de Piano Iluminado</h2>
   <p>Piano Iluminado es una aplicación de apoyo visual para el estudio del piano, pensada para estudiantes con baja visión. Muestra la partitura en MusicXML, ilumina en el teclado las teclas de cada mano, muestra las notas que caen y reproduce la música.</p>
@@ -228,7 +239,7 @@ body.sc-ama #osmd::after{content:"";position:absolute;inset:0;background:#FFD400
   <p>Dibujo de la partitura: OpenSheetMusicDisplay, con licencia BSD de 3 cláusulas.</p>
   <p><button id="aboutClose" class="primary" type="button">Aceptar</button></p>
 </dialog>
-<main id="score" tabindex="0" role="application" aria-label="Zona de práctica. Usa los atajos de teclado; F1 los enumera."><div id="osmd"></div></main>
+<main id="score" tabindex="0" role="application" aria-label="Zona de práctica. F1, ayuda."><div id="osmd"></div></main>
 <div id="info" aria-hidden="true"><span id="measure">Compás 1</span><span id="title"></span></div>
 <div id="lyrics" aria-hidden="true"><div id="lyrTrack"></div></div>
 <div id="roll" aria-hidden="true"><canvas id="rollc"></canvas></div>
@@ -816,7 +827,7 @@ $('#file').addEventListener('change', e => {
   const r = new FileReader();
   r.onload = () => loadScore(String(r.result), f.name.replace(/\.[^.]+$/, ''));
   r.onerror = () => announce('No se pudo leer el archivo.');
-  r.readAsText(f);
+  r.readAsText(f); e.target.value = '';
 });
 $('#play').addEventListener('click', () => playing ? pause() : play());
 $('#instrument').addEventListener('change', e => {
@@ -868,12 +879,7 @@ $('#theme').addEventListener('change', e => {
   if (v === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', v);
 });
-/* ---------- Acerca de ---------- */
-$('#aboutBtn').addEventListener('click', () => { $('#dlgAbout').showModal(); $('#hAbout').focus(); });
-$('#aboutClose').addEventListener('click', () => $('#dlgAbout').close());
-$('#dlgAbout').addEventListener('close', () => $('#aboutBtn').focus());
 /* ---------- Atajos de teclado ---------- */
-const SHORTCUTS_TEXT = 'Atajos: Espacio o Control más Mayúsculas más R, reproducir o pausar. Escape, detener. Inicio, ir al principio. Flecha izquierda, compás anterior. Flecha derecha, compás siguiente. Flechas arriba y abajo, subir o bajar el tempo de 5 en 5. D, solo mano derecha. I, solo mano izquierda. A, ambas manos. B, activar o desactivar el bucle. S, cambiar entre piano y sintetizador. N, mostrar u ocultar nombres de notas. V, cambiar la vista. Más y menos, ver más o menos tiempos por adelantado. C, decir compás y tempo. L, decir la letra. O, cambiar los colores de la partitura. Control más Mayúsculas más H, ir a la zona de práctica.';
 function togglePlay(){ playing ? pause() : play(); }
 function setTempo(v){
   v = Math.min(240, Math.max(20, v)); $('#tempo').value = v;
@@ -882,7 +888,7 @@ function setTempo(v){
 }
 function setHands(r, l, msg){ $('#sndR').checked = r; $('#sndL').checked = l; announce(msg); }
 document.addEventListener('keydown', e => {
-  if ($('#dlgAbout').open) return;
+  if (e.target.closest && e.target.closest('dialog,#menubar')) return;
   const k = e.key;
   if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey){
     const kl = k.toLowerCase();
@@ -894,7 +900,7 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   if (t && t.closest && t.closest('input,select,textarea')) return;
   const onControl = t && t.closest && t.closest('button,summary,a');
-  if (k === 'F1'){ e.preventDefault(); announce(SHORTCUTS_TEXT); return; }
+  if (k === 'F1'){ e.preventDefault(); cmd('ayuda'); return; }
   if (!score) return;
   const cur = measureAt(currentQ());
   let handled = true;
@@ -916,7 +922,7 @@ document.addEventListener('keydown', e => {
         case 'a': setHands(true, true, 'Ambas manos.'); break;
         case 'b': {
           const on = !$('#loop').checked; $('#loop').checked = on; $('#loop').dispatchEvent(new Event('change'));
-          announce(on ? 'Bucle activado, del ' + mSay(loopK()[0]) + ' al ' + mSay(loopK()[1]) + '.' : 'Bucle desactivado.');
+          announce(on ? 'Se repite del ' + mSay(loopK()[0]) + ' al ' + mSay(loopK()[1]) + '.' : 'Ya no se repite el fragmento.');
           break;
         }
         case 's': {
@@ -1034,7 +1040,9 @@ function drawRoll(q){
 }
 function setView(v){
   document.body.classList.remove('v-ambas','v-notas','v-partitura');
+  const had = document.activeElement === $('#score') || document.activeElement === $('#play');
   document.body.classList.add('v-' + v);
+  if (had) ($('#score').offsetParent === null ? $('#play') : $('#score')).focus(); // el foco no se pierde al ocultar la partitura
   setTimeout(() => { sizeLabels(); rerender(); }, 50);
 }
 $('#view').addEventListener('change', e => setView(e.target.value));
@@ -1135,6 +1143,184 @@ function frame(){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+/* ---------- Barra de menús ---------- */
+// Los ajustes viven en controles ocultos (#store); los menús los leen y los cambian.
+const fire = el => el.dispatchEvent(new Event('change'));
+const CK = (id, text, sc) => ({ck: id, text, sc}), OPT = (id, text) => ({opt: id, text}), C = (cmd, text, sc) => ({cmd, text, sc}), SEP = {sep: 1};
+const MENUS = [
+  {id: 'mArchivo', text: '<u>A</u>rchivo', key: 'KeyA', items: [C('abrir', 'Abrir partitura…', 'Ctrl+O'), C('ejemplo', 'Abrir la partitura de ejemplo')]},
+  {id: 'mReproducir', text: '<u>R</u>eproducir', key: 'KeyR', items: [
+    C('play', 'Reproducir', 'Espacio'), C('stop', 'Detener', 'Escape'), SEP,
+    C('inicio', 'Ir al principio', 'Inicio'), C('ant', 'Compás anterior', '←'), C('sig', 'Compás siguiente', '→'), C('ir', 'Ir al compás…', 'Ctrl+I'), SEP,
+    C('tempo', 'Tempo…'), C('rapido', 'Más rápido', '↑'), C('lento', 'Más lento', '↓'), SEP,
+    CK('loop', 'Repetir el fragmento', 'B'), C('frag', 'Elegir el fragmento…'), SEP, OPT('instrument', 'Sonido')]},
+  {id: 'mManos', text: '<u>M</u>anos', key: 'KeyM', items: [
+    {rad: 'ambas', text: 'Ambas manos', sc: 'A'}, {rad: 'der', text: 'Solo mano derecha', sc: 'D'}, {rad: 'izq', text: 'Solo mano izquierda', sc: 'I'}, CK('sndV', 'Sonido de la melodía cantada'), SEP,
+    OPT('colR', 'Color de la mano derecha'), OPT('colL', 'Color de la mano izquierda')]},
+  {id: 'mVer', text: '<u>V</u>er', key: 'KeyV', items: [
+    OPT('view', 'Vista'), OPT('theme', 'Tema'), SEP,
+    OPT('zoom', 'Tamaño de la partitura'), OPT('mpl', 'Compases por línea'), OPT('scol', 'Colores de la partitura'), SEP,
+    OPT('look', 'Notas que caen: cuánto se ve por adelantado'), OPT('rollh', 'Notas que caen: altura'), SEP,
+    CK('names', 'Nombres de las notas en las teclas', 'N'), OPT('range', 'Teclas visibles'), OPT('kh', 'Altura del teclado'), SEP,
+    CK('lyrOn', 'Letra de la canción'), OPT('verse', 'Estrofa'), OPT('lyrSize', 'Tamaño de la letra')]},
+  {id: 'mAyuda', text: 'A<u>y</u>uda', key: 'KeyY', items: [C('ayuda', 'Instructivo', 'F1'), C('atajos', 'Atajos de teclado'), C('acerca', 'Acerca de Piano Iluminado')]}
+];
+const bar = $('#menubar');
+function optionButtons(id){
+  return Array.from($('#' + id).options).map(o => '<li role="none"><button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-sel="' + id + '" data-val="' + esc(o.value) + '"><span class="chk" aria-hidden="true"></span>' + esc(o.text) + '</button></li>').join('');
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+bar.innerHTML = MENUS.map((m, i) => '<li role="none"><button type="button" class="mb" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="' + m.id + '" aria-keyshortcuts="Alt+' + m.key.slice(3) + '" tabindex="' + (i ? -1 : 0) + '">' + m.text + '</button><ul class="menu" role="menu" id="' + m.id + '" aria-label="' + m.text.replace(/<.?u>/g, '') + '" hidden>' +
+  m.items.map(x => {
+    if (x.sep) return '<li role="separator"></li>';
+    const sc = x.sc ? '<span class="sc" aria-hidden="true">' + x.sc + '</span>' : '';
+    const ks = x.sc ? ' aria-keyshortcuts="' + x.sc.replace('Ctrl', 'Control').replace('Espacio', 'Space').replace('Inicio', 'Home').replace('←', 'ArrowLeft').replace('→', 'ArrowRight').replace('↑', 'ArrowUp').replace('↓', 'ArrowDown') + '"' : '';
+    const b = (role, at) => '<button type="button" role="' + role + '" tabindex="-1"' + ks + ' ' + at + '><span class="chk" aria-hidden="true"></span><span class="tx">' + x.text + '</span>';
+    if (x.cmd) return '<li role="none">' + b('menuitem', 'data-cmd="' + x.cmd + '"') + sc + '</button></li>';
+    if (x.ck) return '<li role="none">' + b('menuitemcheckbox', 'aria-checked="false" data-ck="' + x.ck + '"') + sc + '</button></li>';
+    if (x.rad) return '<li role="none">' + b('menuitemradio', 'aria-checked="false" data-rad="' + x.rad + '"') + sc + '</button></li>';
+    return '<li role="none">' + b('menuitem', 'aria-haspopup="menu" aria-expanded="false" data-sub="s-' + x.opt + '"') + '<span class="sc" aria-hidden="true">▸</span></button><ul class="sub" role="menu" id="s-' + x.opt + '" aria-label="' + x.text + '" hidden></ul></li>';
+  }).join('') + '</ul></li>').join('');
+const TOPS = Array.from(bar.querySelectorAll('.mb')), menuOf = b => $('#' + b.getAttribute('aria-controls'));
+const itemsOf = m => Array.from(m.querySelectorAll('[role^="menuitem"]')).filter(b => b.closest('[role="menu"]') === m);
+const LYR = ['lyrOn', 'verse', 'lyrSize', 'sndV'], hasLyr = () => !!score && Object.keys(score.lyrics).length > 0;
+function mark(b, on){ b.setAttribute('aria-checked', on ? 'true' : 'false'); b.firstElementChild.textContent = on ? (b.getAttribute('role') === 'menuitemradio' ? '●' : '✓') : ''; }
+function syncMenus(){
+  bar.querySelectorAll('.sub').forEach(u => { u.innerHTML = optionButtons(u.id.slice(2)); });
+  bar.querySelectorAll('[data-sel]').forEach(b => mark(b, $('#' + b.dataset.sel).value === b.dataset.val));
+  bar.querySelectorAll('[data-ck]').forEach(b => mark(b, $('#' + b.dataset.ck).checked));
+  const h = $('#sndR').checked ? ($('#sndL').checked ? 'ambas' : 'der') : 'izq';
+  bar.querySelectorAll('[data-rad]').forEach(b => mark(b, b.dataset.rad === h));
+  bar.querySelector('[data-cmd="play"] .tx').textContent = playing ? 'Pausar' : 'Reproducir';
+  bar.querySelector('[data-cmd="tempo"] .tx').textContent = 'Tempo… (' + bpm + ')';
+  LYR.forEach(id => { const b = bar.querySelector('[data-ck="' + id + '"],[data-sub="s-' + id + '"]'); if (hasLyr()) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); });
+}
+function closeSubs(){ bar.querySelectorAll('[data-sub]').forEach(b => { b.setAttribute('aria-expanded', 'false'); $('#' + b.dataset.sub).hidden = true; }); }
+function closeMenus(){ closeSubs(); TOPS.forEach(b => { b.setAttribute('aria-expanded', 'false'); menuOf(b).hidden = true; }); }
+function focusTop(b){ TOPS.forEach(x => { x.tabIndex = x === b ? 0 : -1; }); b.focus(); }
+function openMenu(b, last){
+  closeMenus(); syncMenus(); TOPS.forEach(x => { x.tabIndex = x === b ? 0 : -1; });
+  const m = menuOf(b); b.setAttribute('aria-expanded', 'true'); m.style.left = '0'; m.hidden = false;
+  const over = m.getBoundingClientRect().right - innerWidth + 8; if (over > 0) m.style.left = -Math.min(over, Math.max(0, b.getBoundingClientRect().left - 8)) + 'px';
+  const its = itemsOf(m); its[last ? its.length - 1 : 0].focus();
+}
+function openSub(b){
+  if (b.getAttribute('aria-disabled')){ noLyr(); return; }
+  closeSubs(); b.setAttribute('aria-expanded', 'true'); const u = $('#' + b.dataset.sub); u.hidden = false;
+  (u.querySelector('[aria-checked="true"]') || u.querySelector('button')).focus();
+}
+function noLyr(){ announce('Esta partitura no tiene letra.'); }
+const zone = () => $('#score').offsetParent === null ? $('#play') : $('#score');
+function leave(){ closeMenus(); zone().focus(); }
+const inMenu = () => bar.contains(document.activeElement);
+function labelOf(id){ return document.querySelector('label[for="' + id + '"]').textContent; }
+function choose(b){
+  if (b.getAttribute('aria-disabled')){ noLyr(); return; }
+  const d = b.dataset;
+  if (d.sub){ openSub(b); return; }
+  leave();
+  if (d.sel){ const s = $('#' + d.sel); s.value = d.val; fire(s); announce(labelOf(d.sel) + ': ' + s.options[s.selectedIndex].text + '.'); }
+  else if (d.ck === 'loop'){ const c = $('#loop'); c.checked = !c.checked; fire(c); announce(c.checked ? 'Se repite del ' + mSay(loopK()[0]) + ' al ' + mSay(loopK()[1]) + '.' : 'Ya no se repite el fragmento.'); }
+  else if (d.ck){ const c = $('#' + d.ck); c.checked = !c.checked; fire(c); announce(labelOf(d.ck) + ': ' + (c.checked ? 'activado.' : 'desactivado.')); }
+  else if (d.rad) d.rad === 'ambas' ? setHands(true, true, 'Ambas manos.') : d.rad === 'der' ? setHands(true, false, 'Solo mano derecha.') : setHands(false, true, 'Solo mano izquierda.');
+  else cmd(d.cmd);
+  savePrefs();
+}
+let numDone = null;
+function askNumber(title, label, min, max, val, done){
+  $('#numT').textContent = title; $('#numL').textContent = label; const n = $('#numV'); n.min = min; if (max) n.max = max; else n.removeAttribute('max'); n.value = val; numDone = done;
+  $('#dlgNum').showModal(); n.focus(); n.select();
+}
+function cmd(c){
+  const cur = score ? measureAt(currentQ()) : 0;
+  switch (c){
+    case 'abrir': $('#file').click(); break;
+    case 'ejemplo': loadScore(SAMPLE, 'Partitura de ejemplo'); break;
+    case 'play': togglePlay(); break;
+    case 'stop': stopPlayback(true); break;
+    case 'inicio': goToPlayed(0); break;
+    case 'ant': goToPlayed(cur - 1); break;
+    case 'sig': goToPlayed(cur + 1); break;
+    case 'ir': if (score) askNumber('Ir al compás', 'Número de compás', 0, 0, mLabel(cur), v => goToLabel(v)); break;
+    case 'tempo': askNumber('Tempo', 'Negras por minuto (20 a 240)', 20, 240, bpm, v => setTempo(parseInt(v) || bpm)); break;
+    case 'rapido': setTempo(bpm + 5); break;
+    case 'lento': setTempo(bpm - 5); break;
+    case 'frag': if (score){ $('#lFrom').value = $('#loopFrom').value; $('#lTo').value = $('#loopTo').value; $('#dlgLoop').showModal(); $('#lFrom').focus(); $('#lFrom').select(); } break;
+    case 'ayuda': $('#dlgHelp').showModal(); $('#hHelp').focus(); $('#dlgHelp').scrollTop = 0; break;
+    case 'atajos': $('#dlgHelp').showModal(); $('#hKeys').focus(); break;
+    case 'acerca': $('#dlgAbout').showModal(); $('#hAbout').focus(); break;
+  }
+}
+$('#numF').addEventListener('submit', e => { e.preventDefault(); const v = $('#numV').value; $('#dlgNum').close(); if (v !== '') numDone(v); });
+$('#loopF').addEventListener('submit', e => {
+  e.preventDefault(); $('#dlgLoop').close(); $('#loopFrom').value = $('#lFrom').value; $('#loopTo').value = $('#lTo').value; $('#loop').checked = true; fire($('#loop'));
+  announce('Se repite del ' + mSay(loopK()[0]) + ' al ' + mSay(loopK()[1]) + '.');
+});
+$('#aboutClose').addEventListener('click', () => $('#dlgAbout').close());
+document.querySelectorAll('dialog').forEach(d => {
+  d.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => d.close()));
+  d.addEventListener('close', () => zone().focus());
+});
+TOPS.forEach((b, i) => {
+  const step = n => TOPS[(i + n + TOPS.length) % TOPS.length];
+  b.addEventListener('click', () => { if (b.getAttribute('aria-expanded') === 'true'){ closeMenus(); focusTop(b); } else openMenu(b); });
+  b.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'ArrowRight') focusTop(step(1)); else if (k === 'ArrowLeft') focusTop(step(-1));
+    else if (k === 'ArrowDown' || k === 'Enter' || k === ' ') openMenu(b); else if (k === 'ArrowUp') openMenu(b, true);
+    else if (k === 'Home') focusTop(TOPS[0]); else if (k === 'End') focusTop(TOPS[TOPS.length - 1]);
+    else if (k === 'Escape') leave(); else return;
+    e.preventDefault();
+  });
+  const m = menuOf(b);
+  m.addEventListener('keydown', e => {
+    const cur = document.activeElement.closest('[role="menu"]') || m, sub = cur !== m, its = itemsOf(cur), at = its.indexOf(document.activeElement), it = its[at], k = e.key;
+    if (sub && (k === 'ArrowLeft' || k === 'Escape')){ const p = m.querySelector('[data-sub="' + cur.id + '"]'); closeSubs(); p.focus(); }
+    else if (k === 'ArrowDown') its[(at + 1) % its.length].focus();
+    else if (k === 'ArrowUp') its[(at - 1 + its.length) % its.length].focus();
+    else if (k === 'Home') its[0].focus(); else if (k === 'End') its[its.length - 1].focus();
+    else if (k === 'Enter' || k === ' ' || (k === 'ArrowRight' && it.dataset.sub)) choose(it);
+    else if (k === 'ArrowRight') openMenu(step(1)); else if (k === 'ArrowLeft') openMenu(step(-1));
+    else if (k === 'Escape'){ closeMenus(); focusTop(b); } else if (k === 'Tab') leave();
+    else if (k.length === 1 && /\S/.test(k) && !e.ctrlKey && !e.altKey && !e.metaKey){
+      const o = its.slice(at + 1).concat(its.slice(0, at + 1)).find(x => x.textContent.replace(/^[●✓]/, '').trim().toLowerCase().startsWith(k.toLowerCase())); if (o) o.focus();
+    } else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  m.addEventListener('click', e => { const it = e.target.closest('button'); if (!it) return; if (it.dataset.sub && it.getAttribute('aria-expanded') === 'true') closeSubs(); else choose(it); });
+  m.addEventListener('focusin', e => { if (e.target.closest('[role="menu"]') === m && e.target.getAttribute('aria-expanded') !== 'true') closeSubs(); });
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menubar')) closeMenus(); }, true);
+bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget)) setTimeout(() => { if (!inMenu()) closeMenus(); }, 0); });
+let altAlone = false;
+window.addEventListener('keydown', e => {
+  if (e.key === 'Alt'){ altAlone = !e.ctrlKey && !e.shiftKey && !e.metaKey; return; }
+  altAlone = false;
+  if (e.target.closest && e.target.closest('dialog')) return;
+  if (e.altKey && !e.ctrlKey && !e.metaKey){ const i = MENUS.findIndex(m => m.key === e.code); if (i >= 0){ e.preventDefault(); openMenu(TOPS[i]); } return; }
+  if (e.key === 'F10' && !e.shiftKey){ e.preventDefault(); if (inMenu()) leave(); else focusTop(TOPS[0]); return; }
+  if (e.key === 'F1' && inMenu()){ e.preventDefault(); leave(); cmd('ayuda'); return; }
+  if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey){
+    if (e.code === 'KeyO'){ e.preventDefault(); closeMenus(); cmd('abrir'); } else if (e.code === 'KeyI'){ e.preventDefault(); closeMenus(); cmd('ir'); }
+  }
+}, true);
+window.addEventListener('keyup', e => {
+  if (e.key !== 'Alt' || !altAlone) return;
+  altAlone = false; if (document.querySelector('dialog[open]')) return;
+  e.preventDefault(); if (inMenu()) leave(); else focusTop(TOPS[0]);
+});
+/* ---------- Ajustes recordados ---------- */
+const PREFS = ['instrument', 'colR', 'colL', 'view', 'theme', 'zoom', 'mpl', 'scol', 'look', 'rollh', 'range', 'kh', 'lyrSize', 'names', 'lyrOn', 'sndV'];
+function savePrefs(){ const o = {}; PREFS.forEach(id => { const x = $('#' + id); o[id] = x.type === 'checkbox' ? x.checked : x.value; }); try { localStorage.setItem('piano-ajustes', JSON.stringify(o)); } catch(e){} }
+(function(){
+  let o = null; try { o = JSON.parse(localStorage.getItem('piano-ajustes')); } catch(e){} if (!o) return;
+  PREFS.forEach(id => { const x = $('#' + id); if (!(id in o)) return;
+    if (x.type === 'checkbox'){ if (x.checked !== !!o[id]){ x.checked = !!o[id]; fire(x); } }
+    else if (x.value !== o[id] && Array.from(x.options).some(p => p.value === o[id])){ x.value = o[id]; fire(x); } });
+})();
+window.addEventListener('pagehide', savePrefs);
+document.addEventListener('visibilitychange', () => { if (document.hidden) savePrefs(); });
+syncMenus(); zone().focus();
 loadScore(SAMPLE, 'Partitura de ejemplo');
 setTimeout(loadPiano, 500);
 </script>

@@ -7,3 +7,5 @@ Es accesible con NVDA y tiene atajos de teclado.
 Abrir la aplicación: https://soluciones-accesibles.github.io/piano-iluminado/
 
 Contacto: Soluciones Accesibles, solucionesaccesibles@hotmail.com
+
+Barra de menús (Alt o F10): Archivo, Reproducir, Manos, Ver y Ayuda. Los ajustes se recuerdan en el navegador.
