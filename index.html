@@ -1365,6 +1365,7 @@ function applyLang(){
 function setLang(l){
   if (l === LANG) return;
   LANG = l; try { localStorage.setItem('piano-lang', l); } catch(e){}
+  try { if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch(e){}
   applyLang(); setPlayBtn();
   if (score){
     const v = $('#verse').value; $('#verse').innerHTML = ''; buildLyrics(); if (v){ $('#verse').value = v; buildLyrics(); }
